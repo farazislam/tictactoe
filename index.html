@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+
+</body>
+
+<script>
+    const gameBoard = (() => {
+
+        // Create and populate gameBoard array
+        const boardArray = []
+        for (let i = 0; i < 9; i++) {
+            boardArray.push(' ')
+        }
+
+        function displayBoard() {
+            console.log(`=============`)
+            console.log(`| ${boardArray[0]} | ${boardArray[1]} | ${boardArray[2]} |`)
+            console.log(`=============`)
+            console.log(`| ${boardArray[3]} | ${boardArray[4]} | ${boardArray[5]} |`)
+            console.log(`=============`)
+            console.log(`| ${boardArray[6]} | ${boardArray[7]} | ${boardArray[8]} |`)
+            console.log(`=============`)
+        }
+
+        function updateBoard(position, value) {
+            if (boardArray[position] === ' ') {
+                boardArray[position] = value;
+                displayBoard()
+            } else {
+                console.log('Invalid move')
+            }
+        }
+
+        function clearBoard() {
+            for (let i = 0; i < boardArray.length; i++) {
+                boardArray[i] = ' ';
+            }
+        }
+
+        function boardFull() {
+            const spacesRemaining = boardArray.find((element) => element === ' ')
+
+            return (spacesRemaining === undefined ? true : false)
+        }
+
+        function checkWinner() {
+            if((boardArray[0] === boardArray[1] && boardArray[1] === boardArray[2] && boardArray[1] !== ' ') ||
+               (boardArray[3] === boardArray[4] && boardArray[4] === boardArray[5] && boardArray[4] !== ' ') ||
+               (boardArray[6] === boardArray[7] && boardArray[7] === boardArray[8] && boardArray[7] !== ' ') ||
+               (boardArray[0] === boardArray[4] && boardArray[4] === boardArray[8] && boardArray[4] !== ' ') ||
+               (boardArray[2] === boardArray[4] && boardArray[4] === boardArray[6] && boardArray[4] !== ' ')) {
+
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+        return {
+            displayBoard, updateBoard, boardFull, clearBoard, checkWinner
+        }
+
+    })();
+
+    const gameControl = (() => {
+
+        function runGameLoop() {
+            
+            gameBoard.clearBoard();
+            let gameRunning = true;
+            let currentPlayer = 'Player 1'
+
+            console.log('New game begins')
+            // Game loop
+            do {
+                const turn = prompt(`${currentPlayer} please have your turn`)
+                gameBoard.updateBoard(turn, (currentPlayer === 'Player 1' ? 'X' : '0'))
+
+                // Check if someone has won.
+                if(gameBoard.checkWinner()===true) {
+                    console.log(`${currentPlayer} has won the game. The game is over.`)
+                    gameRunning = false;
+                    break;
+                }
+
+                // If the board is full and no one has one then it is a tie.
+                if(gameBoard.boardFull()===true) {
+                    console.log('The game has ended in a tie')
+                    gameRunning = false;
+                    break;
+                }
+
+                // Switch players
+                currentPlayer = (currentPlayer === 'Player 1' ? 'Player 2' : 'Player 1')
+
+            } while (gameRunning === true)
+        }
+
+        return {
+            runGameLoop,
+        }
+    })();
+
+
+
+</script>
+
+</html>
