@@ -5,10 +5,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-
+    <div class="game">
+        <h1 id="game-status">Press start to begin the game</h1>
+        <div class="game-board">
+            <div class="square" data-square="0"></div>
+            <div class="square" data-square="1"></div>
+            <div class="square" data-square="2"></div>
+            <div class="square" data-square="3"></div>
+            <div class="square" data-square="4"></div>
+            <div class="square" data-square="5"></div>
+            <div class="square" data-square="6"></div>
+            <div class="square" data-square="7"></div>
+            <div class="square" data-square="8"></div>
+        </div>
+        <button id="game-start">Start Game</button>
+    </div>
 </body>
 
 <script>
@@ -20,22 +35,16 @@
             boardArray.push(' ')
         }
 
-        function displayBoard() {
-            console.log(`=============`)
-            console.log(`| ${boardArray[0]} | ${boardArray[1]} | ${boardArray[2]} |`)
-            console.log(`=============`)
-            console.log(`| ${boardArray[3]} | ${boardArray[4]} | ${boardArray[5]} |`)
-            console.log(`=============`)
-            console.log(`| ${boardArray[6]} | ${boardArray[7]} | ${boardArray[8]} |`)
-            console.log(`=============`)
+        function checkPosition(position) {
+            return boardArray[position]
         }
 
         function updateBoard(position, value) {
-            if (boardArray[position] === ' ') {
+            if(checkWinner() || boardFull()) {
+            } else if (boardArray[position] === ' ') {
                 boardArray[position] = value;
-                displayBoard()
             } else {
-                console.log('Invalid move')
+                console.log('Invalid move', boardArray[position])
             }
         }
 
@@ -52,11 +61,14 @@
         }
 
         function checkWinner() {
-            if((boardArray[0] === boardArray[1] && boardArray[1] === boardArray[2] && boardArray[1] !== ' ') ||
-               (boardArray[3] === boardArray[4] && boardArray[4] === boardArray[5] && boardArray[4] !== ' ') ||
-               (boardArray[6] === boardArray[7] && boardArray[7] === boardArray[8] && boardArray[7] !== ' ') ||
-               (boardArray[0] === boardArray[4] && boardArray[4] === boardArray[8] && boardArray[4] !== ' ') ||
-               (boardArray[2] === boardArray[4] && boardArray[4] === boardArray[6] && boardArray[4] !== ' ')) {
+            if ((boardArray[0] === boardArray[1] && boardArray[1] === boardArray[2] && boardArray[1] !== ' ') ||
+                (boardArray[3] === boardArray[4] && boardArray[4] === boardArray[5] && boardArray[4] !== ' ') ||
+                (boardArray[6] === boardArray[7] && boardArray[7] === boardArray[8] && boardArray[7] !== ' ') ||
+                (boardArray[0] === boardArray[3] && boardArray[3] === boardArray[6] && boardArray[3] !== ' ') ||
+                (boardArray[1] === boardArray[4] && boardArray[4] === boardArray[7] && boardArray[4] !== ' ') ||
+                (boardArray[2] === boardArray[5] && boardArray[5] === boardArray[8] && boardArray[5] !== ' ') ||
+                (boardArray[0] === boardArray[4] && boardArray[4] === boardArray[8] && boardArray[4] !== ' ') ||
+                (boardArray[2] === boardArray[4] && boardArray[4] === boardArray[6] && boardArray[4] !== ' ')) {
 
                 return true;
             } else {
@@ -65,51 +77,115 @@
         }
 
         return {
-            displayBoard, updateBoard, boardFull, clearBoard, checkWinner
+            boardArray, checkPosition, updateBoard, boardFull, clearBoard, checkWinner
         }
 
     })();
 
     const gameControl = (() => {
 
-        function runGameLoop() {
-            
-            gameBoard.clearBoard();
-            let gameRunning = true;
-            let currentPlayer = 'Player 1'
+        let player1 = { name: '' };
+        let player2 = { name: '' };
+        let currentPlayer = player1;
+        let gameStatus = 'Press start to begin the game';
 
-            console.log('New game begins')
-            // Game loop
-            do {
-                const turn = prompt(`${currentPlayer} please have your turn`)
-                gameBoard.updateBoard(turn, (currentPlayer === 'Player 1' ? 'X' : '0'))
 
-                // Check if someone has won.
-                if(gameBoard.checkWinner()===true) {
-                    console.log(`${currentPlayer} has won the game. The game is over.`)
-                    gameRunning = false;
-                    break;
-                }
+        function resetVariables() {
+            player1.name = ' '
+            player2.name = ' '
+            currentPlayer = player1;
+        }
 
-                // If the board is full and no one has one then it is a tie.
-                if(gameBoard.boardFull()===true) {
-                    console.log('The game has ended in a tie')
-                    gameRunning = false;
-                    break;
-                }
+        function getGameStatus() {
+            return gameStatus;
+        }
 
-                // Switch players
-                currentPlayer = (currentPlayer === 'Player 1' ? 'Player 2' : 'Player 1')
+        function updateGameStatus(message) {
+            gameStatus = message;
+        }
 
-            } while (gameRunning === true)
+        function getCurrentPlayerName() {
+            return currentPlayer.name;
+        }
+
+        function switchPlayer() {
+            if (currentPlayer === player1) {
+                currentPlayer = player2
+            } else {
+                currentPlayer = player1
+            }
+        }
+
+        function getCurrentMove() {
+            if (currentPlayer === player1) {
+                return 'X'
+            } else { return '0' }
         }
 
         return {
-            runGameLoop,
+            player1, player2, getCurrentPlayerName, resetVariables, updateGameStatus, getGameStatus, switchPlayer, getCurrentMove,
         }
     })();
 
+    const htmlConnection = (() => {
+        const squareElements = document.querySelectorAll('.square');
 
+        const gameStartElement = document.getElementById('game-start');
+        gameStartElement.addEventListener('click', () => {
+            gameControl.resetVariables()
+            startGame()
+            gameControl.player1.name = prompt('Please enter the name for Player 1');
+            gameControl.player2.name = prompt('Please enter the name for Player 2');
+            gameControl.updateGameStatus(`It is ${gameControl.player1.name}'s turn`)
+            renderHTMLGameStatus();
+            gameStartElement.innerText = 'Restart Game'
+        });
+
+        function renderHTMLGameStatus() {
+            const gameStatus = document.getElementById('game-status');
+            gameStatus.innerText = gameControl.getGameStatus();
+        }
+
+        // Add Event Listeners to HTML squares
+        function startGame() {
+
+            // Clear Board
+            gameBoard.clearBoard()
+            squareElements.forEach((square) => {
+                square.innerText = gameBoard.checkPosition(square.getAttribute('data-square'))
+            })
+
+            squareElements.forEach((square) => {
+
+                function makeTurn(position) {
+                    let currentMove = gameControl.getCurrentMove();
+                    gameBoard.updateBoard(position, currentMove)
+
+                    if (gameBoard.checkWinner()) {
+                        gameControl.updateGameStatus(`${gameControl.getCurrentPlayerName()} won the game`)
+                    } else if (gameBoard.boardFull()) {
+                        gameControl.updateGameStatus(`The game ended in a tie`)
+                    } else {
+                        gameControl.switchPlayer();
+                        gameControl.updateGameStatus(`It is ${gameControl.getCurrentPlayerName()}'s turn`)
+                        renderHTMLGameStatus()
+                    }
+                }
+
+                function updateHTMLDisplay() {
+                    squareElements.forEach((square) => {
+                        square.innerText = gameBoard.checkPosition(square.getAttribute('data-square'))
+                    })
+                }
+
+                square.addEventListener('click', () => {
+                    makeTurn(square.getAttribute('data-square'))
+                    renderHTMLGameStatus()
+                    updateHTMLDisplay()
+                }, { once: true })
+            })
+        }
+    })();
 
 </script>
 
